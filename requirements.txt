@@ -11,3 +11,5 @@ numpy
 psycopg[binary]
 fastapi
 uvicorn[standard]
+
+PyJWT
