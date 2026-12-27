@@ -815,17 +815,6 @@ function App() {
       })()}
     </div>
   </div>
-  {prediction &&
-  Array.isArray(prediction.historical_prices) &&
-  prediction.historical_prices.length >= 2 && (
-    <div className="prediction-bottom-chart">
-      <PriceTrendChart
-        currentPrice={Number(prediction.previous_price)}
-        predictedPrice={Number(prediction.predicted_modal_price)}
-        historicalPrices={prediction.historical_prices}
-      />
-    </div>
-  )}
   {error && <p className="notice error">{error}</p>}
 </section></div>}</main>
     <footer>AgroVision AI | Practical insights for informed agricultural decisions</footer>
@@ -911,4 +900,5 @@ function App() {
   </div>
 }
 export default App
+
 
