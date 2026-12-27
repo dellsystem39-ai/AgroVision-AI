@@ -1,4 +1,4 @@
-﻿
+
 import os
 import joblib
 import pandas as pd
@@ -550,27 +550,34 @@ def home():
 
 @app.get("/options")
 def get_options(state: Optional[str] = None, crop: Optional[str] = None,
-                district: Optional[str] = None):
-    """Return only crops, states, districts and markets present in the dataset."""
+                district: Optional[str] = None, market: Optional[str] = None):
+    """Return options available for the selected state, district and market."""
     if df.empty:
         raise HTTPException(status_code=500, detail="Dataset could not be loaded.")
 
+    def filter_value(data, column, value):
+        if value:
+            return data[
+                data[column].fillna("").astype(str).str.strip().str.casefold()
+                == value.strip().casefold()
+            ]
+        return data
+
     states = sorted(df["State"].dropna().astype(str).unique().tolist())
 
-    subset = df
-    if state:
-        subset = subset[subset["State"].str.casefold() == state.strip().casefold()]
-    crops = sorted(subset["Crop"].dropna().astype(str).unique().tolist())
-    if crop:
-        subset = subset[subset["Crop"].str.casefold() == crop.strip().casefold()]
+    state_data = filter_value(df, "State", state)
+    district_data = filter_value(state_data, "District", district)
+    market_data = filter_value(district_data, "Market", market)
 
-    districts = sorted(subset["District"].dropna().astype(str).unique().tolist())
-    market_subset = subset
-    if district:
-        market_subset = market_subset[
-            market_subset["District"].str.casefold() == district.strip().casefold()
-        ]
-    markets = sorted(market_subset["Market"].dropna().astype(str).unique().tolist())
+    districts = sorted(
+        state_data["District"].dropna().astype(str).unique().tolist()
+    )
+    markets = sorted(
+        district_data["Market"].dropna().astype(str).unique().tolist()
+    )
+    crops = sorted(
+        market_data["Crop"].dropna().astype(str).unique().tolist()
+    )
 
     return {
         "states": states,
@@ -583,11 +590,11 @@ def get_options(state: Optional[str] = None, crop: Optional[str] = None,
             "districts": int(df["District"].nunique()),
             "crops": int(df["Crop"].nunique()),
             "markets": int(df["Market"].nunique()),
+            "matching_records": int(len(market_data)),
+            "available_crops": len(crops),
         },
     }
 
-
-# =========================================================
 @app.get("/calendar-options")
 def get_calendar_options(state: Optional[str] = None,
                          district: Optional[str] = None):
@@ -1043,6 +1050,3 @@ def predict(data: PredictionRequest):
 
         "historical_error_metrics": historical_error_metrics,
     }
-
-
-
