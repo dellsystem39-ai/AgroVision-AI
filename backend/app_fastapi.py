@@ -42,17 +42,12 @@ DATA_DIR = os.path.join(PROJECT_DIR, "data")
 
 os.makedirs(ML_DIR, exist_ok=True)
 
-DATABASE_CONFIG = {
-    "host": "localhost",
-    "port": 5432,
-    "dbname": "agrovision_db",
-    "user": "postgres",
-    "password": "agro",
-}
-
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 def get_db_connection():
-    return psycopg.connect(**DATABASE_CONFIG)
+    if not DATABASE_URL:
+        raise RuntimeError("DATABASE_URL is not configured")
+    return psycopg.connect(DATABASE_URL)
 
 
 # =========================================================
