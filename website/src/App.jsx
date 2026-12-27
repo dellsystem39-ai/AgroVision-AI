@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 import Auth from './Auth'
 import AgricultureHub from './AgricultureHub'
@@ -817,7 +817,7 @@ function App() {
   </div>
   {prediction &&
   Array.isArray(prediction.historical_prices) &&
-  prediction.historical_prices.length > 0 && (
+  prediction.historical_prices.length >= 2 && (
     <div className="prediction-bottom-chart">
       <PriceTrendChart
         currentPrice={Number(prediction.previous_price)}
@@ -911,3 +911,4 @@ function App() {
   </div>
 }
 export default App
+
