@@ -9,4 +9,5 @@ joblib
 scikit-learn
 numpy
 psycopg[binary]
-argon2-cffi
+fastapi
+uvicorn[standard]
